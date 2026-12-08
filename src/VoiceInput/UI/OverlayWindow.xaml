@@ -1,0 +1,96 @@
+<Window x:Class="VoiceInput.UI.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:VoiceInput.UI"
+        Title="Voxlet overlay"
+        Width="640" Height="120"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        ThemeMode="None"
+        FontFamily="{StaticResource UiFont}" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Grid>
+        <Border x:Name="Pill" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18"
+                Height="52" CornerRadius="26" Opacity="0" RenderTransformOrigin="0.5,1">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="PillScale" ScaleX="0.86" ScaleY="0.86" />
+                    <TranslateTransform x:Name="PillOffset" Y="14" />
+                </TransformGroup>
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.4" Color="Black" />
+            </Border.Effect>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#F4232428" Offset="0" />
+                    <GradientStop Color="#F4161619" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#4DFFFFFF" Offset="0" />
+                    <GradientStop Color="#0FFFFFFF" Offset="1" />
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+            <Border.BorderThickness>1</Border.BorderThickness>
+
+            <Grid x:Name="Clipped">
+                <!-- Soft ice-blue glow while listening. -->
+                <Rectangle x:Name="Glow" Fill="{StaticResource IceBlueBrush}" Opacity="0.1" Margin="-10">
+                    <Rectangle.Effect>
+                        <BlurEffect Radius="26" />
+                    </Rectangle.Effect>
+                </Rectangle>
+
+                <StackPanel x:Name="Row" Orientation="Horizontal" Margin="12,0,20,0" VerticalAlignment="Center">
+                    <!-- Leading: listening dot / thinking dots / message icon -->
+                    <Grid MinWidth="28" Height="34" VerticalAlignment="Center">
+                        <Grid x:Name="Orb" Width="28" Height="28">
+                            <Ellipse x:Name="OrbHalo" Width="28" Height="28" Fill="#4060C8FF" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform x:Name="HaloScale" ScaleX="1" ScaleY="1" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="OrbCore" Width="13" Height="13">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush x:Name="OrbFill" GradientOrigin="0.3,0.3" Center="0.3,0.3" RadiusX="0.9" RadiusY="0.9">
+                                        <GradientStop x:Name="OrbLight" Color="#FFA6E1FF" Offset="0" />
+                                        <GradientStop x:Name="OrbDark" Color="#FF60C8FF" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                                <Ellipse.Effect>
+                                    <DropShadowEffect x:Name="OrbGlow" BlurRadius="12" ShadowDepth="0" Opacity="0.9" Color="#FF60C8FF" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock x:Name="OrbGlyph" Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="9" FontWeight="Bold"
+                                       Foreground="#FF1A1A1D" HorizontalAlignment="Center" Visibility="Collapsed" />
+                        </Grid>
+                        <ui:ThinkingDots x:Name="Dots" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="4,0,0,0" Visibility="Collapsed" />
+                        <Grid x:Name="MessageIcon" Width="28" Height="28" Visibility="Collapsed">
+                            <Ellipse Fill="#1FFFFFFF" />
+                            <TextBlock x:Name="MessageGlyph" Style="{StaticResource Glyph}" FontSize="14" Foreground="White"
+                                       HorizontalAlignment="Center" Text="&#xE946;" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Content -->
+                    <ui:Waveform x:Name="Wave" Width="129" Height="30" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Placeholder" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="14"
+                               Foreground="#99FFFFFF" Text="Listening…" />
+                    <Grid x:Name="LiveTextHost" Width="260" Margin="14,0,0,0" ClipToBounds="True" VerticalAlignment="Center"
+                          Visibility="Collapsed">
+                        <TextBlock x:Name="LiveText" FontSize="14" Foreground="White" TextWrapping="NoWrap" HorizontalAlignment="Left" />
+                    </Grid>
+                    <TextBlock x:Name="MessageText" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="White"
+                               Visibility="Collapsed" MaxWidth="460" TextTrimming="CharacterEllipsis" />
+
+                    <!-- Trailing: timer while listening, a sweeping bar while transcribing -->
+                    <TextBlock x:Name="Timer" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="12" FontWeight="Medium"
+                               Foreground="#80FFFFFF" Typography.NumeralAlignment="Tabular" Text="0:00" />
+                    <ui:ShimmerBar x:Name="Shimmer" Width="84" Height="3" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

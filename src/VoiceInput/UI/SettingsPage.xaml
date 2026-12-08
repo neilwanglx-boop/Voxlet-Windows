@@ -1,0 +1,291 @@
+<UserControl x:Class="VoiceInput.UI.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <UserControl.Resources>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="RowIcon" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Margin" Value="2,0,18,0" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="900" Margin="40,8,40,36">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+
+            <!-- Speech recognition -->
+            <TextBlock Text="Speech recognition" Style="{StaticResource SectionHeader}" Margin="2,0,0,8" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE774;" />
+                    <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center"
+                              DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="OnLanguageChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Language" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="For mixed Chinese and English, choose Chinese (Mandarin)" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE765;" />
+                    <ComboBox x:Name="HotkeyBox" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center" SelectionChanged="OnHotkeyChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Shortcut" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="HotkeyNote" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE9D9;" />
+                    <TextBlock x:Name="ModelStatusText" DockPanel.Dock="Right" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Status" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="EngineCaption" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Model -->
+            <TextBlock Text="Speech model" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE8AB;" />
+                    <ComboBox x:Name="ModelBox" DockPanel.Dock="Right" Width="300" VerticalAlignment="Center" SelectionChanged="OnModelChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Model" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="Switching reloads the model; the larger ones take 5–20 seconds" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock x:Name="ModelIcon" DockPanel.Dock="Left" Style="{StaticResource RowIcon}" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ProgressBar x:Name="ModelProgress" Width="110" Height="4" Maximum="1" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ModelPercent" Width="40" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="ModelInUse" Text="In use" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="ModelAction" Click="OnModelAction" MinWidth="72" />
+                        <Button x:Name="ModelDelete" Style="{StaticResource SubtleButton}" Margin="6,0,0,0" Click="OnDeleteModel">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="ModelTitle" Style="{StaticResource RowTitle}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ModelDetail" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="ModelError" Style="{StaticResource Caption}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border x:Name="DashScopeModelCard" Style="{StaticResource CardRow}" Visibility="Collapsed">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE753;" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox x:Name="DashModelBox" Width="250" IsEditable="True" VerticalAlignment="Center"
+                                  SelectionChanged="OnDashModelSelected" LostKeyboardFocus="OnDashModelCommit" KeyDown="OnDashModelKey" />
+                        <Button x:Name="RefreshDashModelsButton" Content="Refresh" Margin="8,0,0,0" Click="OnRefreshDashModels" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Cloud model" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="DashModelStatus" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border x:Name="DashScopeKeyCard" Style="{StaticResource CardRow}" Visibility="Collapsed">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE8D7;" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <PasswordBox x:Name="DashKeyBox" Width="230" VerticalAlignment="Center" PasswordChanged="OnDashKeyTyped" />
+                        <Button x:Name="SaveDashKeyButton" Content="Save" Margin="8,0,0,0" Style="{DynamicResource AccentButtonStyle}"
+                                Click="OnSaveDashKey" IsEnabled="False" />
+                        <TextBlock x:Name="DashKeyHint" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="TestDashKeyButton" Content="Test" Margin="0,0,8,0" Click="OnTestDashKey" />
+                        <Button x:Name="DeleteDashKeyButton" Content="Delete" Click="OnDeleteDashKey" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Alibaba DashScope API key" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="DashKeyStatus" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <DockPanel Margin="2,6,0,0">
+                <Button x:Name="OpenModelsButton" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Open folder" Click="OnOpenModels" VerticalAlignment="Top" />
+                <TextBlock x:Name="ModelFooter" Style="{StaticResource Caption}" />
+            </DockPanel>
+
+            <!-- Text cleanup -->
+            <TextBlock Text="Text clean-up" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE8D2;" />
+                    <CheckBox x:Name="FillersToggle" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="OnFillersChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Remove filler words" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="Removes fillers such as “um” and “uh”, and their Chinese equivalents" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- AI (DeepSeek or Grok) -->
+            <TextBlock Text="AI proofreading and English output" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE753;" />
+                    <ComboBox x:Name="ServiceBox" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center" SelectionChanged="OnServiceChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="AI service" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="ServiceNote" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE70F;" />
+                    <CheckBox x:Name="ProofreadToggle" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="OnProofreadChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="AI proofreading" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Text="Adds punctuation, fixes sound-alike mistakes and English capitals, and removes fillers, without rewording what you said. Long dictations are proofread piece by piece while you speak." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE8C1;" />
+                    <CheckBox x:Name="TranslateToggle" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="OnTranslateChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Speak Chinese, type English" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Text="Speak Chinese and get natural English. If translation fails nothing is typed and the Chinese goes to the clipboard. Takes the place of AI proofreading while on." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE8BD;" />
+                    <ComboBox x:Name="ToneBox" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center" SelectionChanged="OnToneChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="English tone" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="Auto: casual in Teams, Slack and WeChat; an email with a greeting in Outlook" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE8D7;" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <PasswordBox x:Name="KeyBox" Width="230" VerticalAlignment="Center" PasswordChanged="OnKeyTyped" />
+                        <Button x:Name="SaveKeyButton" Content="Save" Margin="8,0,0,0" Style="{DynamicResource AccentButtonStyle}"
+                                Click="OnSaveKey" IsEnabled="False" />
+                        <TextBlock x:Name="KeyHint" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="TestKeyButton" Content="Test" Margin="0,0,8,0" Click="OnTestKey" />
+                        <Button x:Name="DeleteKeyButton" Content="Delete" Click="OnDeleteKey" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="KeyTitle" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="KeyStatus" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <TextBlock x:Name="AiPrivacyNote" Style="{StaticResource Caption}" Margin="2,6,0,0" />
+
+            <!-- General -->
+            <TextBlock Text="General" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE790;" />
+                    <ComboBox x:Name="ThemeBox" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center" SelectionChanged="OnThemeChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Appearance" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="Light or dark, or follow Windows. The sidebar and the recording overlay stay dark either way." Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE916;" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="TypingSpeedBox" Width="72" TextAlignment="Right" VerticalAlignment="Center"
+                                 LostKeyboardFocus="OnTypingSpeedCommit" KeyDown="OnTypingSpeedKey" />
+                        <TextBlock Text="per minute" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Your typing speed" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="TypingSpeedNote" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE7E8;" />
+                    <CheckBox x:Name="StartupToggle" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="OnStartupChanged" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Start with Windows" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="StartupNote" Style="{StaticResource Caption}" Text="Waits in the background after you sign in, without opening a window" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Permissions -->
+            <TextBlock Text="Permissions" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock x:Name="MicIcon" DockPanel.Dock="Left" Style="{StaticResource RowIcon}" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="MicState" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="MicButton" Content="Allow" Margin="12,0,0,0" Style="{DynamicResource AccentButtonStyle}" Click="OnMicSettings" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Microphone" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="MicDetail" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE7EF;" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Apps running as administrator" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Text="Windows doesn't let regular apps type into apps running as administrator. In those windows the text goes to the clipboard; press Ctrl+V to paste." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Privacy -->
+            <TextBlock Text="Privacy" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE72E;" />
+                    <Button DockPanel.Dock="Right" x:Name="ClearHistory" Content="Clear history…" VerticalAlignment="Center" Click="OnClearHistory" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Audio stays on this PC" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="PrivacyNote" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- About -->
+            <TextBlock Text="About" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource CardRow}">
+                <DockPanel>
+                    <Image x:Name="AboutIcon" DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,14,0" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Open data folder" VerticalAlignment="Center" Click="OnOpenData" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionText" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="Offline dictation for Windows, modelled on the Mac version" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Voxlet</AssemblyName>
+    <RootNamespace>VoiceInput</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The icon is drawn by the app itself (see the make-icon command in README), so the very first build has none. -->
+    <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
+    <Product>Voxlet</Product>
+    <AssemblyTitle>Voxlet</AssemblyTitle>
+    <Description>Voxlet for Windows</Description>
+    <Version>0.1.0</Version>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- WPF's Fluent theme (ThemeMode) is still marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- sherpa-onnx, vendored by scripts/fetch-deps.ps1: only the managed wrapper and the win-x64 native libraries. -->
+    <Reference Include="sherpa-onnx">
+      <HintPath>..\..\lib\sherpa-onnx.dll</HintPath>
+    </Reference>
+    <None Include="..\..\lib\native\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" Condition="Exists('Assets\AppIcon.ico')" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+<UserControl x:Class="VoiceInput.UI.StatusBadge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Text takes the inherited foreground, so the badge works on the dark sidebar and on the pages. -->
+    <Border CornerRadius="13" Padding="11,5,13,5" Background="{Binding StatusBackground}">
+        <StackPanel Orientation="Horizontal">
+            <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </Border>
+</UserControl>

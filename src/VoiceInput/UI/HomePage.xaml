@@ -1,0 +1,221 @@
+<UserControl x:Class="VoiceInput.UI.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+             xmlns:ui="clr-namespace:VoiceInput.UI">
+    <UserControl.Resources>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- Small rounded label, e.g. "Hold to speak". -->
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel MaxWidth="900" Margin="40,8,40,36">
+
+            <!-- Header -->
+            <Grid>
+                <StackPanel Margin="0,0,120,0">
+                    <TextBlock x:Name="Eyebrow" FontSize="12" FontWeight="SemiBold" Foreground="#FF2B9BF0" />
+                    <TextBlock Text="Speak, and it's written." FontFamily="{StaticResource DisplayFont}" FontSize="36" FontWeight="Bold"
+                               Margin="0,6,0,0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock x:Name="Subtitle" Style="{StaticResource Secondary}" FontSize="15" Margin="0,8,0,0" />
+                </StackPanel>
+                <ui:StatusBadge HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,0,0" />
+            </Grid>
+
+            <!-- Setup card, only while something is missing -->
+            <Border x:Name="SetupCard" Style="{StaticResource Card}" Margin="0,24,0,0"
+                    BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D5;" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                        <TextBlock Text="A couple of things before you start" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+                    <Grid x:Name="ModelRow" Margin="0,4,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ModelIcon" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top" Margin="0,2,12,0" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Speech model" FontWeight="SemiBold" />
+                            <TextBlock x:Name="ModelDetail" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ProgressBar x:Name="ModelProgress" Width="120" Height="4" Maximum="1" VerticalAlignment="Center" Visibility="Collapsed" />
+                            <TextBlock x:Name="ModelState" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <Button x:Name="ModelButton" Margin="12,0,0,0" Style="{DynamicResource AccentButtonStyle}" Click="OnModelButton" />
+                        </StackPanel>
+                    </Grid>
+                    <Rectangle Height="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="MicIcon" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top" Margin="0,2,12,0" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Microphone" FontWeight="SemiBold" />
+                            <TextBlock x:Name="MicDetail" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="MicState" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <Button x:Name="MicButton" Content="Allow" Margin="12,0,0,0" Style="{DynamicResource AccentButtonStyle}" Click="OnMicButton" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Hero: how to use it, on graphite in both themes -->
+            <Border CornerRadius="14" Background="{StaticResource GraphitePanel}" Margin="0,26,0,0" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.18" Color="Black" />
+                </Border.Effect>
+                <Grid Margin="34,26,26,24" TextElement.Foreground="White">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <WrapPanel>
+                            <TextBlock Text="Hold" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Bold" VerticalAlignment="Center" />
+                            <Border Margin="14,0" CornerRadius="10" BorderThickness="1,1,1,3" Padding="16,4,16,6" VerticalAlignment="Center"
+                                    BorderBrush="#73FFFFFF">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#FF4C4F57" Offset="0" />
+                                        <GradientStop Color="#FF33353B" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock Text="{Binding Settings.HotkeyTitle}" FontSize="20" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock Text="to speak" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Bold" VerticalAlignment="Center" />
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0" TextElement.Foreground="#B3FFFFFF">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE720;" FontSize="14" />
+                            <TextBlock Text="Double-tap for hands-free" Margin="8,0,0,0" FontSize="13" VerticalAlignment="Center" />
+                            <Rectangle Width="1" Height="14" Fill="#40FFFFFF" Margin="16,0" VerticalAlignment="Center" />
+                            <Border CornerRadius="5" BorderBrush="#66FFFFFF" BorderThickness="1" Padding="6,0,6,1" VerticalAlignment="Center">
+                                <TextBlock Text="Esc" FontSize="12" />
+                            </Border>
+                            <TextBlock Text="Cancel" Margin="8,0,0,0" FontSize="13" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                    <ui:HeroWave Grid.Column="1" Width="220" Height="104" Margin="16,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Stats -->
+            <UniformGrid Columns="4" Margin="-7,16,-7,0">
+                <Border Style="{StaticResource Card}" Margin="7,0" Padding="20,16">
+                    <StackPanel>
+                        <TextBlock x:Name="WordsValue" Style="{StaticResource StatValue}" />
+                        <TextBlock Text="Words dictated" Style="{StaticResource StatLabel}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="7,0" Padding="20,16">
+                    <StackPanel>
+                        <TextBlock x:Name="SessionsValue" Style="{StaticResource StatValue}" />
+                        <TextBlock Text="Dictations" Style="{StaticResource StatLabel}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="7,0" Padding="20,16">
+                    <StackPanel>
+                        <TextBlock x:Name="SavedValue" Style="{StaticResource StatValue}" />
+                        <TextBlock Text="Time saved" Style="{StaticResource StatLabel}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="7,0" Padding="20,16">
+                    <StackPanel>
+                        <TextBlock x:Name="SpeedValue" Style="{StaticResource StatValue}" />
+                        <TextBlock Text="Average speed" Style="{StaticResource StatLabel}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Try it here -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,18">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="17" />
+                            <TextBlock Text="Try it here" Style="{StaticResource CardTitle}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock x:Name="PracticeNote" Text="Your words appear here" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                            <Button x:Name="ClearPractice" Content="Clear" Style="{StaticResource LinkButton}"
+                                    Click="OnClearPractice" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <TextBox x:Name="Practice" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" FontSize="15"
+                                 VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" TextChanged="OnPracticeChanged" />
+                        <TextBlock x:Name="PracticeHint" IsHitTestVisible="False" Margin="12,8,12,0" FontSize="15"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Border Style="{StaticResource Chip}">
+                            <TextBlock Text="Hold to speak" Style="{StaticResource Caption}" />
+                        </Border>
+                        <TextBlock Text="→" Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        <Border Style="{StaticResource Chip}">
+                            <TextBlock Text="Release to type" Style="{StaticResource Caption}" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Recent -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,18">
+                <StackPanel>
+                    <Grid Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" FontSize="17" />
+                            <TextBlock Text="Recent" Style="{StaticResource CardTitle}" />
+                        </StackPanel>
+                        <Button x:Name="SeeAll" Content="See all →" HorizontalAlignment="Right" Style="{StaticResource LinkButton}" Click="OnSeeAll" />
+                    </Grid>
+                    <TextBlock x:Name="NoRecent" Style="{StaticResource Secondary}" Margin="0,8,0,4"
+                               Text="Nothing yet. The first thing you say will show up here." />
+                    <ItemsControl x:Name="Recent">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Rectangle x:Name="Divider" Height="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                                    <ui:HistoryRow />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                                        <Setter TargetName="Divider" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
